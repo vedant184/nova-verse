@@ -1,0 +1,10 @@
+{
+  "name": "nova-verse",
+  "version": "1.0.0",
+  "description": "AI Command Universe — Control 10,000 Bots from One Command Center",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve ."
+  }
+}
