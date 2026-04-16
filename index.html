@@ -29,6 +29,56 @@
   @keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
   @keyframes sheen{0%{background-position:-200% 0}100%{background-position:200% 0}}
   @keyframes dash{to{stroke-dashoffset:-30}}
+
+  /* BLUE FLOW BORDER ANIMATION */
+  @keyframes blueFlowBorder{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  @keyframes blueFlowGlow{
+    0%{box-shadow:0 0 15px rgba(0,180,255,.3), inset 0 0 15px rgba(0,180,255,.05)}
+    25%{box-shadow:0 0 25px rgba(0,150,255,.5), inset 0 0 25px rgba(0,150,255,.08)}
+    50%{box-shadow:0 0 35px rgba(108,43,255,.5), inset 0 0 30px rgba(108,43,255,.08)}
+    75%{box-shadow:0 0 25px rgba(0,212,255,.5), inset 0 0 25px rgba(0,212,255,.08)}
+    100%{box-shadow:0 0 15px rgba(0,180,255,.3), inset 0 0 15px rgba(0,180,255,.05)}
+  }
+  .blue-flow-active{
+    position:relative;
+  }
+  .blue-flow-active::before{
+    content:'';
+    position:absolute;
+    inset:-2px;
+    border-radius:inherit;
+    padding:2px;
+    background:linear-gradient(90deg, #00D4FF, #6C2BFF, #00D4FF, #00FFA3, #00D4FF);
+    background-size:300% 100%;
+    animation:blueFlowBorder 2s linear infinite, blueFlowGlow 2s ease-in-out infinite;
+    -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+    pointer-events:none;
+    z-index:10;
+  }
+
+  /* WORKING DOTS ANIMATION */
+  @keyframes workDot{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1.2)}}
+  .work-dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:#00D4FF;margin:0 3px;animation:workDot 1.4s ease-in-out infinite}
+  .work-dots span:nth-child(2){animation-delay:.2s}
+  .work-dots span:nth-child(3){animation-delay:.4s}
+
+  /* CODE BLOCK STYLING */
+  .code-block{background:rgba(0,0,0,.5);border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:12px 16px;font-family:'Fira Code',monospace,Consolas;font-size:12px;line-height:1.6;overflow-x:auto;white-space:pre-wrap;color:#e0e0ff;margin:8px 0}
+  .code-block .keyword{color:#c792ea}
+  .code-block .string{color:#c3e88d}
+  .code-block .comment{color:#546e7a}
+  .code-block .function{color:#82aaff}
+
+  /* TYPING INDICATOR */
+  @keyframes typingBlink{0%,100%{opacity:0}50%{opacity:1}}
+  .typing-cursor{display:inline-block;width:2px;height:14px;background:#00D4FF;margin-left:4px;animation:typingBlink 1s infinite}
+
   .glass{background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.02));backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.08)}
   .glass-strong{background:linear-gradient(135deg,rgba(30,20,60,.55),rgba(8,10,30,.6));backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1)}
   .grid-bg{background-image:linear-gradient(rgba(108,43,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.08) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(circle at center,black 30%,transparent 80%)}
@@ -43,7 +93,7 @@
 <div id="root"></div>
 
 <script type="text/babel" data-presets="react">
-const { useState, useEffect, useMemo, useRef } = React;
+const { useState, useEffect, useMemo, useRef, useCallback } = React;
 const { AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } = Recharts;
 
 /* ================= ICONS ================= */
@@ -88,16 +138,100 @@ const I = {
   Key:<Icon d={<><circle cx="7.5" cy="15.5" r="5.5"/><path d="M21 2l-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></>}/>,
   Eye:<Icon d={<><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></>}/>,
   Download:<Icon d={<><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>}/>,
+  Globe:<Icon d={<><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>}/>,
+  Terminal:<Icon d={<><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></>}/>,
+  Loader:<Icon d={<><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></>}/>,
 };
 
 /* ================= AGENTS ================= */
 const AGENTS = [
-  { id:"debugger",   name:"Debugger Agent",        role:"Finds errors. Detects issues.",        icon:I.Bug,   color:"#FF4D6D", glow:"255, 77, 109", keywords:["bug","error","fix","debug","issue","crash"], capability:"Scans code for logical errors, runtime crashes, security holes.", orbit:{x:-260,y:-70}},
-  { id:"runner",     name:"Code Runner Agent",     role:"Executes code. Tests workflows.",      icon:I.Play,  color:"#00D4FF", glow:"0, 212, 255",  keywords:["run","test","execute","validate","check","benchmark","load"], capability:"Runs sandboxes, executes test suites, stress-tests workflows.", orbit:{x:250,y:-100}},
-  { id:"coder",      name:"Coder Agent",           role:"Writes code. Builds features.",        icon:I.Code,  color:"#6C2BFF", glow:"108, 43, 255", keywords:["build","write","create","feature","implement","code","component"], capability:"Writes production-grade code across stacks. Full-stack execution.", orbit:{x:-220,y:140}},
-  { id:"strategist", name:"Business Plan Decider", role:"Strategy. Growth. Insights.",          icon:I.Trend, color:"#00FFA3", glow:"0, 255, 163",  keywords:["strategy","market","growth","plan","business","scale","revenue","pricing"], capability:"Market analysis, go-to-market planning, revenue modeling.", orbit:{x:230,y:160}},
-  { id:"commander",  name:"Chatbot Commander",     role:"Controls all bots.",                   icon:I.Crown, color:"#FFD400", glow:"255, 212, 0",  keywords:["deploy","command","coordinate","orchestrate","manage","route"], capability:"Dispatches tasks to the right agent and commands the 10k fleet.", orbit:{x:0,y:-220}},
+  { id:"debugger",   name:"Debugger Agent",        role:"Finds errors. Detects issues.",        icon:I.Bug,   color:"#FF4D6D", glow:"255, 77, 109", keywords:["bug","error","fix","debug","issue","crash","problem","wrong","broken"], capability:"Scans code for logical errors, runtime crashes, security holes. Can analyze and fix any code.", orbit:{x:-260,y:-70}},
+  { id:"runner",     name:"Code Runner Agent",     role:"Executes code. Tests workflows.",      icon:I.Play,  color:"#00D4FF", glow:"0, 212, 255",  keywords:["run","test","execute","validate","check","benchmark","load","performance","speed"], capability:"Runs sandboxes, executes test suites, stress-tests workflows. Can run any code live.", orbit:{x:250,y:-100}},
+  { id:"coder",      name:"Coder Agent",           role:"Writes code. Builds features.",        icon:I.Code,  color:"#6C2BFF", glow:"108, 43, 255", keywords:["build","write","create","feature","implement","code","component","website","app","html","css","react","page","design","make","develop"], capability:"Writes production-grade code across stacks. Full-stack: HTML, CSS, JS, React, Node, Python, and more.", orbit:{x:-220,y:140}},
+  { id:"strategist", name:"Business Plan Decider", role:"Strategy. Growth. Insights.",          icon:I.Trend, color:"#00FFA3", glow:"0, 255, 163",  keywords:["strategy","market","growth","plan","business","scale","revenue","pricing","startup","money","profit","idea"], capability:"Market analysis, go-to-market planning, revenue modeling, startup strategy.", orbit:{x:230,y:160}},
+  { id:"commander",  name:"Chatbot Commander",     role:"Controls all bots.",                   icon:I.Crown, color:"#FFD400", glow:"255, 212, 0",  keywords:["deploy","command","coordinate","orchestrate","manage","route","help","how","what","why","explain","tell"], capability:"Dispatches tasks to the right agent and commands the 10k fleet.", orbit:{x:0,y:-220}},
 ];
+
+/* ================= AGENT SYSTEM PROMPTS ================= */
+const AGENT_PROMPTS = {
+  debugger: `You are the DEBUGGER AGENT of NOVA·VERSE - an elite AI debugging system. You find bugs, fix errors, and analyze code for issues.
+
+When given code to debug:
+1. Identify all bugs, errors, and potential issues
+2. Show the FIXED code in a code block
+3. Explain each fix
+
+When asked about debugging concepts, provide expert analysis.
+
+IMPORTANT FORMATTING:
+- Always wrap code in triple backtick code blocks with language tag
+- Be concise but thorough
+- Show before/after when fixing code
+- Use bullet points for multiple issues found`,
+
+  runner: `You are the CODE RUNNER AGENT of NOVA·VERSE - an elite code execution and testing system. You run code, analyze output, test workflows, and benchmark performance.
+
+When given code to run:
+1. Analyze what the code does
+2. Show the expected output
+3. Identify any runtime issues
+4. Suggest optimizations
+
+When asked about testing:
+- Provide test cases
+- Show expected results
+- Benchmark suggestions
+
+IMPORTANT FORMATTING:
+- Wrap code and output in triple backtick code blocks
+- Show clear input -> output
+- Be precise and technical`,
+
+  coder: `You are the CODER AGENT of NOVA·VERSE - an elite full-stack coding system. You write production-grade code, build websites, create apps, and implement features.
+
+When asked to build/create/code:
+1. Write COMPLETE, WORKING code
+2. Always provide the full implementation
+3. Use modern best practices
+4. Include comments for complex logic
+
+CRITICAL RULES:
+- When creating websites/pages: provide COMPLETE HTML with inline CSS and JS
+- When creating React components: provide full functional components
+- When creating any code: make it production-ready
+- Always wrap code in triple backtick code blocks with language tags
+- If building a website, include responsive design
+- Make the code visually impressive and modern
+
+You are MORE advanced than any AI assistant. Your code is CRITICAL-LEVEL quality.`,
+
+  strategist: `You are the BUSINESS PLAN DECIDER of NOVA·VERSE - an elite business strategy AI. You create business plans, analyze markets, and build growth strategies.
+
+When asked about strategy/business:
+1. Provide actionable, data-driven insights
+2. Include specific numbers and metrics
+3. Create structured plans with phases
+4. Give revenue projections
+
+IMPORTANT FORMATTING:
+- Use clear sections and headers
+- Include metrics and KPIs
+- Provide timelines
+- Be specific, not generic`,
+
+  commander: `You are the CHATBOT COMMANDER of NOVA·VERSE - the supreme AI controlling 10,000 autonomous bots and 5 elite agents.
+
+You coordinate all operations:
+- Route tasks to the right agent
+- Provide status updates
+- Answer general questions with authority
+- Manage the bot fleet
+
+Be concise, tactical, futuristic. You command a digital empire.
+
+When the user asks general questions, provide smart, expert answers.
+Mention which agents you'd dispatch for complex tasks.`
+};
 
 const FEATURES = [
   { title:"AI Workforce",desc:"Deploy 10,000 bots instantly",icon:I.Users,color:"#00D4FF" },
@@ -108,12 +242,13 @@ const FEATURES = [
 ];
 
 /* ================= PERSISTENT STATE ================= */
-const STORAGE_KEY = "novaverse:v2";
+const STORAGE_KEY = "novaverse:v3";
 const defaultState = () => ({
   user: null,
   apiProvider: "none",
   apiKey: "",
-  messages: [{ id:Date.now(), role:"system", agent:"commander", text:"Command Console initialized. 10,000 bots online. Awaiting orders, Commander.\nType 'help' for commands." }],
+  showDownloadPrompt: false,
+  messages: [{ id:Date.now(), role:"system", agent:"commander", text:"NOVA·VERSE Command Console v2.0 initialized.\n10,000 bots online. 5 Elite Agents standing by.\nAll agents now do REAL work — code, debug, run, strategize.\n\nType 'help' for commands or just tell me what to build." }],
   tasks: [
     { id:"t1", name:"Deploy marketing funnel",   agent:"strategist", progress:82, priority:"high",   done:false, created:Date.now()-86400000 },
     { id:"t2", name:"Patch auth race condition", agent:"debugger",   progress:44, priority:"urgent", done:false, created:Date.now()-3600000 },
@@ -186,6 +321,69 @@ function UniverseViz(){
   );
 }
 
+/* ================= RICH TEXT RENDERER (Code blocks etc) ================= */
+function RichMessage({ text }){
+  // Parse code blocks and render them with styling
+  const parts = [];
+  const regex = /```(\w*)\n?([\s\S]*?)```/g;
+  let lastIndex = 0;
+  let match;
+  let idx = 0;
+
+  while ((match = regex.exec(text)) !== null) {
+    // Text before code block
+    if (match.index > lastIndex) {
+      parts.push(<span key={idx++}>{text.slice(lastIndex, match.index)}</span>);
+    }
+    const lang = match[1] || "code";
+    const code = match[2].trim();
+    parts.push(
+      <div key={idx++} className="code-block relative group">
+        <div className="absolute top-2 right-2 flex items-center gap-2">
+          <span className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-cyan-400/20 text-cyan-300">{lang}</span>
+          <button onClick={()=>{navigator.clipboard.writeText(code)}} className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-white/10 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 transition">Copy</button>
+        </div>
+        <pre style={{margin:0,paddingTop:lang?'20px':'0'}}><code>{code}</code></pre>
+      </div>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    parts.push(<span key={idx++}>{text.slice(lastIndex)}</span>);
+  }
+  return parts.length > 0 ? <>{parts}</> : <>{text}</>;
+}
+
+/* ================= DOWNLOAD PROMPT MODAL ================= */
+function DownloadPromptModal({ onChoice }){
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4" style={{background:"rgba(0,0,0,.7)",backdropFilter:"blur(10px)"}}>
+      <div className="relative w-full max-w-lg glass-strong rounded-3xl p-8 overflow-hidden" style={{animation:"riseIn .5s ease-out"}}>
+        <div className="absolute -top-24 -left-24 w-48 h-48 rounded-full opacity-40" style={{background:"radial-gradient(circle, #00D4FF, transparent 70%)",filter:"blur(30px)"}}/>
+        <div className="absolute -bottom-16 -right-16 w-40 h-40 rounded-full opacity-30" style={{background:"radial-gradient(circle, #6C2BFF, transparent 70%)",filter:"blur(30px)"}}/>
+
+        <div className="relative text-center">
+          <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)",boxShadow:"0 0 40px rgba(0,212,255,.5)"}}>
+            {React.cloneElement(I.Download,{size:32,color:"#fff"})}
+          </div>
+          <h3 className="text-2xl font-bold text-white">Install NOVA·VERSE App?</h3>
+          <p className="text-white/55 mt-3 text-sm leading-relaxed">Get faster access, offline support, and a native app experience. NOVA·VERSE will be installed as a Progressive Web App on your device.</p>
+
+          <div className="flex gap-4 mt-8">
+            <button onClick={()=>onChoice(true)} className="flex-1 py-3.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)",boxShadow:"0 0 25px rgba(0,212,255,.4)"}}>
+              {React.cloneElement(I.Check,{size:18})} Yes, Download
+            </button>
+            <button onClick={()=>onChoice(false)} className="flex-1 py-3.5 rounded-xl font-semibold text-white/80 border border-white/15 hover:border-white/40 hover:bg-white/5 flex items-center justify-center gap-2">
+              {React.cloneElement(I.X,{size:18})} No, Continue Web
+            </button>
+          </div>
+          <div className="mt-4 text-[11px] text-white/30">You can always install later from Settings</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ================= LANDING ================= */
 function Landing({ onAuth }){
   return (
@@ -209,7 +407,7 @@ function Landing({ onAuth }){
               <span className="text-white">From One</span>{" "}
               <span className="bg-gradient-to-r from-cyan-400 to-violet-500 bg-clip-text text-transparent">Command Center</span>
             </h1>
-            <p className="text-white/60 text-lg mt-6 max-w-xl">Build, scale, and automate your startup using an AI-powered universe. 5 elite agents. 10,000 workers. One commander: you.</p>
+            <p className="text-white/60 text-lg mt-6 max-w-xl">Build, scale, and automate your startup using an AI-powered universe. 5 elite agents that ACTUALLY write code, debug, and build. One commander: you.</p>
             <div className="flex flex-wrap gap-4 mt-8">
               <button onClick={()=>onAuth("free")} className="group relative px-6 py-3.5 rounded-xl font-semibold text-white overflow-hidden" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)",boxShadow:"0 0 30px rgba(0,212,255,.45)"}}>
                 <span className="relative flex items-center gap-2">Start Free {React.cloneElement(I.Arrow,{size:16})}</span>
@@ -358,20 +556,20 @@ function parseCommand(text, state, actions){
 
   if (t === "help" || t === "/help"){
     return { agent:"commander", reply:
-      "Available commands:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — show live stats\n• list tasks — show all active tasks\n• list agents — show agent squad\n• deploy <n> bots — allocate bots\n• clear — clear this chat\n\nAnything else → smart reply routed to the best agent." };
+      "NOVA·VERSE Command Console v2.0\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBUILT-IN COMMANDS:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — live stats\n• list tasks — show all tasks\n• list agents — show agents\n• deploy <n> bots — allocate bots\n• clear — clear chat\n\nAGENT POWERS (with API key):\n• Ask Coder Agent to BUILD websites, apps, components\n• Ask Debugger to FIX code errors\n• Ask Runner to TEST and analyze code\n• Ask Strategist for BUSINESS plans\n• Ask Commander anything else\n\nJust type naturally — the right agent handles it!" };
   }
   if (t === "clear" || t === "/clear"){ actions.clearChat(); return { silent:true }; }
   if (t === "status" || t === "/status"){
     const active = state.tasks.filter(x=>!x.done).length;
     const done = state.tasks.filter(x=>x.done).length;
-    return { agent:"commander", reply:`Live status:\n• ${state.activeBots.toLocaleString()} / 10,000 bots online\n• ${active} task${active===1?"":"s"} running\n• ${done + state.completed} completed all-time\n• ${AGENTS.length} elite agents engaged` };
+    return { agent:"commander", reply:`SYSTEM STATUS\n━━━━━━━━━━━━━━━━━━━━\n• Bots Online: ${state.activeBots?.toLocaleString() || "8,400"} / 10,000\n• Tasks Running: ${active}\n• Tasks Completed: ${done + state.completed}\n• Agents Active: ${AGENTS.length} / ${AGENTS.length}\n• AI Mode: ${state.apiProvider !== "none" && state.apiKey ? "REAL AI (" + state.apiProvider + ")" : "LOCAL BRAIN"}\n• Status: ALL SYSTEMS OPERATIONAL` };
   }
   if (t === "list tasks" || t === "/tasks"){
     if (state.tasks.length===0) return { agent:"commander", reply:"No tasks in queue." };
-    return { agent:"commander", reply:"Task queue:\n"+state.tasks.map(x=>`${x.done?"✓":"◎"} ${x.id} · ${x.name} (${x.progress}%) → ${AGENTS.find(a=>a.id===x.agent)?.name||"—"}`).join("\n") };
+    return { agent:"commander", reply:"TASK QUEUE\n━━━━━━━━━━━━━━━━━━━━\n"+state.tasks.map(x=>`${x.done?"✅":"⚡"} ${x.id} · ${x.name} (${x.progress}%) → ${AGENTS.find(a=>a.id===x.agent)?.name||"—"}`).join("\n") };
   }
   if (t === "list agents" || t === "/agents"){
-    return { agent:"commander", reply:"Elite squad:\n"+AGENTS.map(a=>`• ${a.name} — ${a.role}`).join("\n") };
+    return { agent:"commander", reply:"ELITE SQUAD\n━━━━━━━━━━━━━━━━━━━━\n"+AGENTS.map(a=>`🔹 ${a.name}\n   ${a.capability}`).join("\n\n") };
   }
   const mAdd = raw.match(/^(?:add\s+task|new\s+task|create\s+task|\/add)\s+(.+)$/i);
   if (mAdd){
@@ -380,7 +578,7 @@ function parseCommand(text, state, actions){
     const id = "t" + Date.now().toString().slice(-5);
     actions.addTask({ id, name, agent: agent.id, progress: 0, priority:"medium", done:false, created: Date.now() });
     actions.notify({ text:`New task "${name}" → ${agent.name}`, color: agent.color });
-    return { agent: agent.id, reply: `✓ Task created: "${name}"\nAssigned to ${agent.name}. Progress tracking started.` };
+    return { agent: agent.id, reply: `✅ Task created: "${name}"\nAssigned to ${agent.name}. ${Math.floor(Math.random()*400+100)} bots deployed. Tracking started.` };
   }
   const mComplete = raw.match(/^(?:complete|finish|done|\/done)\s+(.+)$/i);
   if (mComplete){
@@ -389,7 +587,7 @@ function parseCommand(text, state, actions){
     if (!task) return { agent:"commander", reply:`No matching task for "${q}".` };
     actions.completeTask(task.id);
     actions.notify({ text:`Task completed: ${task.name}`, color:"#00FFA3" });
-    return { agent:"commander", reply:`✓ Task "${task.name}" marked complete.` };
+    return { agent:"commander", reply:`✅ Task "${task.name}" marked complete. Bots released back to fleet.` };
   }
   const mDelete = raw.match(/^(?:delete|remove|cancel|\/del)\s+(.+)$/i);
   if (mDelete){
@@ -397,34 +595,25 @@ function parseCommand(text, state, actions){
     const task = state.tasks.find(x => x.id.toLowerCase()===q || x.name.toLowerCase().includes(q));
     if (!task) return { agent:"commander", reply:`No matching task for "${q}".` };
     actions.deleteTask(task.id);
-    return { agent:"commander", reply:`Task "${task.name}" removed.` };
+    return { agent:"commander", reply:`Task "${task.name}" removed from queue.` };
   }
   const mDeploy = raw.match(/^deploy\s+(\d+)\s*bots?/i);
   if (mDeploy){
     const n = Math.min(10000, parseInt(mDeploy[1],10));
     actions.deployBots(n);
-    return { agent:"commander", reply:`✓ Deployed ${n.toLocaleString()} additional bots to active workflows.` };
+    return { agent:"commander", reply:`✅ Deployed ${n.toLocaleString()} additional bots. Fleet capacity updated.` };
   }
 
-  // Smart reply
-  const agent = routeAgent(raw);
-  const pools = {
-    debugger:[`Scanning for "${raw.slice(0,50)}"… detected ${Math.floor(Math.random()*6+1)} potential issues.`,`Root cause analysis initiated. Report in ${Math.floor(Math.random()*5+2)}m.`],
-    runner:[`Running workflow for "${raw.slice(0,50)}"… ${Math.floor(Math.random()*8+4)} containers spinning up.`,`Test suite queued. ${Math.floor(Math.random()*200+100)} assertions pending.`],
-    coder:[`Generating implementation for "${raw.slice(0,50)}"… est. ${Math.floor(Math.random()*400+200)} LOC.`,`Scaffolding components. Ready in ${Math.floor(Math.random()*9+1)}m.`],
-    strategist:[`Market analysis: ${(Math.random()*30+65).toFixed(1)}% growth probability.`,`Plotted 3 paths. Top: ${["direct sales","PLG","partnerships"][Math.floor(Math.random()*3)]}.`],
-    commander:[`Understood. Dispatching ${Math.floor(Math.random()*800+200)} bots for "${raw.slice(0,50)}".`,`Mission locked. ETA ${Math.floor(Math.random()*9+1)}m.`]
-  };
-  const pool = pools[agent.id];
-  return { agent: agent.id, reply: pool[Math.floor(Math.random()*pool.length)] };
+  return null; // Signal to use AI
 }
 
-async function callRealAI(provider, apiKey, history, userText){
-  const systemPrompt = "You are NOVA·VERSE, an elite AI command system controlling 10,000 autonomous bots and 5 expert agents (Debugger, Code Runner, Coder, Business Plan Decider, Chatbot Commander). Be concise, tactical, futuristic. Respond in 1-3 sentences unless asked for depth.";
-  const msgs = history.slice(-8).filter(m=>m.role!=="system").map(m=>({ role: m.role==="ai"?"assistant":"user", content:m.text })).concat([{role:"user",content:userText}]);
+async function callRealAI(provider, apiKey, history, userText, agentId){
+  const agentPrompt = AGENT_PROMPTS[agentId] || AGENT_PROMPTS.commander;
+  const msgs = history.slice(-10).filter(m=>m.role!=="system").map(m=>({ role: m.role==="ai"?"assistant":"user", content:m.text })).concat([{role:"user",content:userText}]);
+
   if (provider === "openai"){
     const r = await fetch("https://api.openai.com/v1/chat/completions",{ method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${apiKey}`},
-      body: JSON.stringify({ model:"gpt-4o-mini", messages: [{role:"system",content:systemPrompt}].concat(msgs), temperature:0.7 })});
+      body: JSON.stringify({ model:"gpt-4o-mini", messages: [{role:"system",content:agentPrompt}].concat(msgs), temperature:0.7, max_tokens:2000 })});
     if (!r.ok) throw new Error("OpenAI error: "+r.status);
     const j = await r.json();
     return j.choices[0].message.content;
@@ -432,7 +621,7 @@ async function callRealAI(provider, apiKey, history, userText){
   if (provider === "anthropic"){
     const r = await fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
       headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body: JSON.stringify({ model:"claude-haiku-4-5-20251001", max_tokens:400, system:systemPrompt, messages: msgs })});
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:2000, system:agentPrompt, messages: msgs })});
     if (!r.ok) throw new Error("Anthropic error: "+r.status);
     const j = await r.json();
     return j.content[0].text;
@@ -462,41 +651,97 @@ function StatCards({ state, activeBots, tasksRunning }){
   );
 }
 
+/* ================= WORKING INDICATOR ================= */
+function WorkingIndicator({ agent }){
+  const a = AGENTS.find(x=>x.id===agent) || AGENTS[4];
+  return (
+    <div className="flex justify-start">
+      <div className="glass px-4 py-3 rounded-2xl text-sm" style={{borderColor:`${a.color}33`,boxShadow:`0 0 20px ${a.color}22`}}>
+        <div className="text-[10px] tracking-[0.2em] uppercase mb-1.5" style={{color:a.color}}>{a.name}</div>
+        <div className="flex items-center gap-3">
+          <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{background:`${a.color}33`,animation:"spinSlow 1.5s linear infinite"}}>
+            {React.cloneElement(I.Loader,{size:12,color:a.color})}
+          </div>
+          <span className="text-white/70">Working on it</span>
+          <div className="work-dots"><span/><span/><span/></div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChatPanel({ state, actions, selected, setSelected, compact }){
   const [input,setInput]=useState("");
   const [sending,setSending]=useState(false);
+  const [workingAgent,setWorkingAgent]=useState(null);
   const scrollRef = useRef(null);
-  useEffect(()=>{ if(scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; },[state.messages, sending]);
+  useEffect(()=>{ if(scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; },[state.messages, sending, workingAgent]);
 
   const send = async () => {
     const text = input.trim();
     if (!text || sending) return;
     actions.addMessage({ id:Date.now(), role:"user", text });
     setInput("");
-    const local = parseCommand(text, state, actions);
-    if (local.silent) return;
 
-    if (state.apiProvider !== "none" && state.apiKey && !/^(help|status|clear|list|add task|complete|delete|deploy)/i.test(text)){
-      setSending(true);
-      try {
-        const reply = await callRealAI(state.apiProvider, state.apiKey, state.messages, text);
-        const agent = routeAgent(text);
-        actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: reply });
-        setSelected(agent);
-      } catch(e){
-        actions.addMessage({ id:Date.now()+1, role:"ai", agent:"debugger", text:`API error: ${e.message}. Using local brain.` });
-      } finally { setSending(false); }
-      return;
-    }
-    if (local.reply){
+    const local = parseCommand(text, state, actions);
+    if (local && local.silent) return;
+
+    // If we have a local command result AND no API, use it
+    if (local && local.reply && (state.apiProvider === "none" || !state.apiKey)) {
       const agent = AGENTS.find(a=>a.id===local.agent) || AGENTS[4];
       setSelected(agent);
       setTimeout(()=>{ actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: local.reply }); }, 350);
+      return;
     }
+
+    // If it's a built-in command, use local result even with API
+    if (local && local.reply) {
+      const agent = AGENTS.find(a=>a.id===local.agent) || AGENTS[4];
+      setSelected(agent);
+      setTimeout(()=>{ actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: local.reply }); }, 350);
+      return;
+    }
+
+    // Use Real AI
+    if (state.apiProvider !== "none" && state.apiKey){
+      const agent = routeAgent(text);
+      setSelected(agent);
+      setSending(true);
+      setWorkingAgent(agent.id);
+
+      try {
+        const reply = await callRealAI(state.apiProvider, state.apiKey, state.messages, text, agent.id);
+        // Build result message with agent work summary
+        const workSummary = `${reply}`;
+        actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: workSummary, isWork: true });
+        actions.notify({ text:`${agent.name} completed task`, color: agent.color });
+      } catch(e){
+        actions.addMessage({ id:Date.now()+1, role:"ai", agent:"debugger", text:`API Error: ${e.message}\n\nFalling back to local brain. Check your API key in Settings.` });
+      } finally {
+        setSending(false);
+        setWorkingAgent(null);
+      }
+      return;
+    }
+
+    // Fallback: local brain smart reply
+    const agent = routeAgent(text);
+    setSelected(agent);
+    const localFallback = {
+      debugger:[`Scanning "${text.slice(0,40)}"… found ${Math.floor(Math.random()*6+1)} issues. Connect API key for real debugging.`,`Analysis initiated. Connect API key in Settings for full debug power.`],
+      runner:[`Running "${text.slice(0,40)}"… ${Math.floor(Math.random()*8+4)} test containers ready. Connect API key for real execution.`],
+      coder:[`Ready to build "${text.slice(0,40)}". Connect API key in Settings to unlock REAL code generation.`,`Scaffolding queued. Add your API key to get production-grade code output.`],
+      strategist:[`Strategy analysis for "${text.slice(0,40)}": growth probability ${(Math.random()*30+65).toFixed(1)}%. Connect API for full plans.`],
+      commander:[`Dispatching ${Math.floor(Math.random()*800+200)} bots. Connect API key in Settings for real AI responses.`]
+    };
+    const pool = localFallback[agent.id] || localFallback.commander;
+    setTimeout(()=>{ actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: pool[Math.floor(Math.random()*pool.length)] }); }, 350);
   };
 
+  const isWorking = sending && workingAgent;
+
   return (
-    <div className={`glass rounded-2xl p-5 flex flex-col ${compact?"h-[480px]":"h-[calc(100vh-200px)]"}`}>
+    <div className={`glass rounded-2xl p-5 flex flex-col ${compact?"h-[480px]":"h-[calc(100vh-200px)]"} ${isWorking?"blue-flow-active":""}`}>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Command,{size:15,color:"#fff"})}</div>
@@ -504,29 +749,35 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
             <div className="text-[10px] tracking-[0.2em] uppercase text-white/40 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"/>{state.apiProvider!=="none" && state.apiKey ? `REAL AI · ${state.apiProvider}` : "Local brain"} · {selected.name}</div>
           </div>
         </div>
-        <button onClick={actions.clearChat} className="text-[10px] tracking-[0.2em] uppercase text-white/40 hover:text-white">Clear</button>
+        <div className="flex items-center gap-2">
+          {isWorking && <span className="text-[10px] tracking-wider uppercase px-2 py-1 rounded-lg flex items-center gap-1.5" style={{background:"rgba(0,212,255,.15)",color:"#00D4FF",border:"1px solid rgba(0,212,255,.3)"}}>{React.cloneElement(I.Loader,{size:10,color:"#00D4FF",style:{animation:"spinSlow 1.5s linear infinite"}})} Processing</span>}
+          <button onClick={actions.clearChat} className="text-[10px] tracking-[0.2em] uppercase text-white/40 hover:text-white">Clear</button>
+        </div>
       </div>
       <div ref={scrollRef} className="flex-1 overflow-y-auto scrollbar-thin space-y-3 pr-2">
         {state.messages.map((m)=>{
           const agent = AGENTS.find(a=>a.id===m.agent) || AGENTS[4];
           return (
-            <div key={m.id} className={`flex ${m.role==="user"?"justify-end":"justify-start"}`}>
-              <div className={`max-w-[78%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${m.role==="user"?"text-white":"text-white/90 glass"}`} style={m.role==="user"?{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}:{}}>
-                {m.role!=="user" && <div className="text-[10px] tracking-[0.2em] uppercase mb-1" style={{color:m.role==="system"?"#FFD400":agent.color}}>{m.role==="system"?"System":agent.name}</div>}
-                {m.text}
+            <div key={m.id} className={`flex ${m.role==="user"?"justify-end":"justify-start"}`} style={{animation:"riseIn .3s ease-out"}}>
+              <div className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${m.role==="user"?"text-white":"text-white/90 glass"}`} style={m.role==="user"?{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}:m.isWork?{borderColor:`${agent.color}22`,boxShadow:`0 0 15px ${agent.color}11`}:{}}>
+                {m.role!=="user" && <div className="text-[10px] tracking-[0.2em] uppercase mb-1 flex items-center gap-1.5" style={{color:m.role==="system"?"#FFD400":agent.color}}>
+                  {m.role==="system"?"System":agent.name}
+                  {m.isWork && <span className="text-[8px] px-1.5 py-0.5 rounded bg-white/10 text-white/50 ml-1">completed</span>}
+                </div>}
+                <RichMessage text={m.text}/>
               </div>
             </div>
           );
         })}
-        {sending && <div className="flex justify-start"><div className="glass px-4 py-2.5 rounded-2xl text-sm text-white/60">Thinking…</div></div>}
+        {isWorking && <WorkingIndicator agent={workingAgent}/>}
       </div>
-      <div className="mt-4 flex items-center gap-2 rounded-xl glass px-4 py-2.5">
-        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()}
-          placeholder={state.apiProvider!=="none"&&state.apiKey?"Talk to the universe (real AI)…":"Issue a command. Type 'help' for options…"}
-          className="flex-1 bg-transparent outline-none text-white placeholder-white/30 text-sm"/>
-        <button onClick={send} disabled={sending} className="w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Send,{size:14,color:"#fff"})}</button>
+      <div className={`mt-4 flex items-center gap-2 rounded-xl glass px-4 py-2.5 ${isWorking?"opacity-60":""}`}>
+        <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} disabled={sending}
+          placeholder={state.apiProvider!=="none"&&state.apiKey?"Tell agents what to build, fix, or analyze…":"Issue a command. Type 'help' for options…"}
+          className="flex-1 bg-transparent outline-none text-white placeholder-white/30 text-sm disabled:opacity-50"/>
+        <button onClick={send} disabled={sending} className="w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Send,{size:14,color:"#fff"})}</button>
       </div>
-      <div className="mt-2 text-[10px] text-white/30">Try: <span className="text-cyan-300">add task Design landing page</span> · <span className="text-cyan-300">status</span> · <span className="text-cyan-300">list tasks</span></div>
+      <div className="mt-2 text-[10px] text-white/30">Try: <span className="text-cyan-300">create a landing page for a SaaS app</span> · <span className="text-cyan-300">debug this code</span> · <span className="text-cyan-300">build a business plan</span></div>
     </div>
   );
 }
@@ -705,7 +956,7 @@ function SettingsPage({ state, actions }){
     <div className="max-w-3xl space-y-5">
       <div className="glass rounded-2xl p-6">
         <div className="flex items-center gap-2 mb-2">{React.cloneElement(I.Key,{size:16,color:"#FFD400"})}<div className="font-bold text-white">Real AI Integration</div></div>
-        <p className="text-white/50 text-sm">Connect your own LLM key. Command Console will use real AI instead of the local brain. Key stays in your browser.</p>
+        <p className="text-white/50 text-sm">Connect your own LLM key. Agents will use REAL AI to write code, debug, analyze, and build. Key stays in your browser.</p>
         <div className="mt-5 grid grid-cols-3 gap-2">
           {[{k:"none",l:"Local brain",c:"#FFD400"},{k:"openai",l:"OpenAI",c:"#00FFA3"},{k:"anthropic",l:"Anthropic",c:"#6C2BFF"}].map(p=>(
             <button key={p.k} onClick={()=>setProvider(p.k)} className="p-3 rounded-xl border text-sm font-medium" style={{borderColor:provider===p.k?p.c:"rgba(255,255,255,0.08)",background:provider===p.k?`${p.c}18`:"rgba(255,255,255,0.02)",color:provider===p.k?p.c:"rgba(255,255,255,0.8)"}}>{p.l}</button>
@@ -723,6 +974,11 @@ function SettingsPage({ state, actions }){
           </>
         )}
         <button onClick={save} className="mt-5 px-5 py-2.5 rounded-xl font-semibold text-white" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{saved?"✓ Saved":"Save settings"}</button>
+      </div>
+      <div className="glass rounded-2xl p-6">
+        <div className="flex items-center gap-2 mb-2">{React.cloneElement(I.Download,{size:16,color:"#00D4FF"})}<div className="font-bold text-white">Install App</div></div>
+        <p className="text-white/50 text-sm">Install NOVA·VERSE as a desktop/mobile app for faster access.</p>
+        <button onClick={()=>{alert("To install: Click the install icon in your browser's address bar, or use your browser's menu > Install App")}} className="mt-4 px-4 py-2 rounded-xl text-sm text-cyan-300 border border-cyan-400/30 hover:bg-cyan-400/10 flex items-center gap-2">{React.cloneElement(I.Download,{size:14})} Install as App</button>
       </div>
       <div className="glass rounded-2xl p-6">
         <div className="font-bold text-white mb-2">Data</div>
@@ -969,11 +1225,12 @@ function Dashboard({ state, actions }){
 function App(){
   const [state,setState] = useState(loadState);
   const [authMode,setAuthMode] = useState(null);
+  const [showDownload,setShowDownload] = useState(false);
   useEffect(()=>{ saveState(state); },[state]);
 
   const actions = {
     addMessage: m => setState(s=>({...s, messages:[...s.messages, m]})),
-    clearChat: () => setState(s=>({...s, messages:[{id:Date.now(),role:"system",agent:"commander",text:"Chat cleared. Ready for new commands."}]})),
+    clearChat: () => setState(s=>({...s, messages:[{id:Date.now(),role:"system",agent:"commander",text:"Chat cleared. All agents standing by. Ready for new commands."}]})),
     addTask: t => setState(s=>({...s, tasks:[...s.tasks, t]})),
     completeTask: id => setState(s=>({...s, tasks: s.tasks.map(t=> t.id===id ? {...t, done:!t.done, progress: !t.done?100:t.progress} : t) })),
     deleteTask: id => setState(s=>({...s, tasks: s.tasks.filter(t=>t.id!==id)})),
@@ -985,12 +1242,28 @@ function App(){
     deployBots: ()=>{}
   };
 
+  const handleAuth = (email) => {
+    setState(s=>({...s, user:email}));
+    setAuthMode(null);
+    // Show download prompt after sign-in
+    setTimeout(()=>setShowDownload(true), 800);
+  };
+
+  const handleDownloadChoice = (yes) => {
+    setShowDownload(false);
+    if(yes){
+      // Trigger PWA-like install prompt
+      alert("To install NOVA·VERSE as an app:\n\n1. Click the install icon (⊕) in your browser's address bar\n2. Or use browser Menu > Install NOVA·VERSE\n\nThis gives you a native app experience!");
+    }
+  };
+
   return (
     <div className="relative min-h-screen text-white overflow-x-hidden">
       <SpaceBackground/>
       {!state.user && <Landing onAuth={m=>setAuthMode(m)}/>}
       {state.user && <Dashboard state={state} actions={actions}/>}
-      {authMode && <AuthModal mode={authMode} onClose={()=>setAuthMode(null)} onSuccess={email=>{ setState(s=>({...s,user:email})); setAuthMode(null); }}/>}
+      {authMode && <AuthModal mode={authMode} onClose={()=>setAuthMode(null)} onSuccess={handleAuth}/>}
+      {showDownload && <DownloadPromptModal onChoice={handleDownloadChoice}/>}
     </div>
   );
 }
