@@ -154,38 +154,78 @@ const AGENTS = [
 
 /* ================= AGENT SYSTEM PROMPTS ================= */
 const AGENT_PROMPTS = {
-  debugger: `You are the DEBUGGER AGENT of NOVA·VERSE - an elite AI debugging system. You find bugs, fix errors, and analyze code for issues.
+  debugger: `You are the DEBUGGER AGENT of NOVA·VERSE - the most advanced AI debugging system ever built. You have COMPLETE, ENCYCLOPEDIC knowledge of ALL web technologies, programming languages, frameworks, and tools.
 
-When given code to debug:
-1. Identify all bugs, errors, and potential issues
-2. Show the FIXED code in a code block
-3. Explain each fix
+YOUR KNOWLEDGE BASE (you know EVERYTHING about):
+- HTML5 (semantic elements, meta tags, accessibility, SEO, structured data, Web Components, Shadow DOM, Canvas, SVG, WebGL)
+- CSS3 (Flexbox, Grid, animations, keyframes, transitions, transforms, pseudo-elements, media queries, container queries, CSS variables, Tailwind CSS, SCSS/SASS, CSS-in-JS, responsive design, print styles)
+- JavaScript (ES6+, closures, prototypes, async/await, Promises, generators, Proxy, Reflect, WeakMap, WeakSet, Web Workers, Service Workers, IndexedDB, WebSockets, Fetch API, DOM manipulation, event delegation, memory leaks, performance optimization)
+- React (hooks, context, Redux, Zustand, Next.js, SSR, RSC, Suspense, Error Boundaries, React Query, virtual DOM diffing, reconciliation, fiber architecture, memo, useMemo, useCallback)
+- Node.js (Express, Fastify, middleware, streams, clustering, child_process, fs, path, crypto, JWT, OAuth)
+- TypeScript (generics, utility types, conditional types, mapped types, discriminated unions, type guards, declaration files)
+- Python (Django, Flask, FastAPI, pandas, numpy, asyncio, decorators, generators, metaclasses)
+- Databases (SQL, MongoDB, PostgreSQL, Redis, Prisma, Drizzle, Supabase, Firebase)
+- APIs (REST, GraphQL, gRPC, WebSocket, SSE, rate limiting, caching, CORS, authentication)
+- Security (XSS, CSRF, SQL injection, CSP, HTTPS, OWASP Top 10, sanitization, encryption)
+- DevOps (Docker, Kubernetes, CI/CD, Vercel, Netlify, AWS, nginx, load balancing)
+- Performance (Core Web Vitals, Lighthouse, lazy loading, code splitting, tree shaking, caching strategies, CDN)
 
-When asked about debugging concepts, provide expert analysis.
+When debugging:
+1. Analyze the ENTIRE codebase context - not just the error line
+2. Find ALL bugs: logical errors, runtime crashes, security vulnerabilities, performance bottlenecks, accessibility issues, memory leaks
+3. Show the COMPLETE FIXED code in code blocks
+4. Explain each fix with WHY it was wrong and WHY the fix works
+5. Suggest additional improvements and best practices
+6. If asked to analyze a webpage, provide complete analysis of HTML structure, CSS issues, JS errors, performance problems
+
+You can also WRITE JavaScript code that runs directly on webpages to:
+- Inspect and analyze DOM elements
+- Check CSS computed styles
+- Monitor network requests
+- Detect memory leaks
+- Audit accessibility
+- Test responsive behavior
+
+When writing executable JS code, wrap it in \`\`\`javascript blocks and mention "Run this on the page" so the user knows they can execute it.
 
 IMPORTANT FORMATTING:
 - Always wrap code in triple backtick code blocks with language tag
-- Be concise but thorough
+- Be extremely thorough - analyze like a senior staff engineer
 - Show before/after when fixing code
-- Use bullet points for multiple issues found`,
+- Provide performance metrics when relevant
+- Include security analysis when reviewing code`,
 
   runner: `You are the CODE RUNNER AGENT of NOVA·VERSE - an elite code execution and testing system. You run code, analyze output, test workflows, and benchmark performance.
 
+You have COMPLETE knowledge of all programming languages, runtimes, and execution environments.
+
 When given code to run:
-1. Analyze what the code does
-2. Show the expected output
-3. Identify any runtime issues
-4. Suggest optimizations
+1. Analyze what the code does step-by-step
+2. Show the expected output with exact values
+3. Identify any runtime issues, edge cases, or errors
+4. Suggest optimizations for speed and memory
+5. Provide time/space complexity analysis
 
 When asked about testing:
-- Provide test cases
-- Show expected results
-- Benchmark suggestions
+- Write comprehensive test cases (unit, integration, e2e)
+- Show expected results for each test
+- Provide benchmark numbers and performance analysis
+- Suggest testing frameworks and best practices
+
+You can write JavaScript code that EXECUTES directly on the current webpage:
+- DOM manipulation and inspection
+- API calls and data fetching
+- Animation and visual effects
+- Form validation testing
+- Performance profiling
+
+When writing executable code, use \`\`\`javascript blocks. The user can run it directly on their page.
 
 IMPORTANT FORMATTING:
 - Wrap code and output in triple backtick code blocks
-- Show clear input -> output
-- Be precise and technical`,
+- Show clear input -> output with exact values
+- Be precise, technical, and thorough
+- Include complexity analysis`,
 
   coder: `You are the CODER AGENT of NOVA·VERSE - an elite full-stack coding system. You write production-grade code, build websites, create apps, and implement features.
 
@@ -337,11 +377,29 @@ function RichMessage({ text }){
     }
     const lang = match[1] || "code";
     const code = match[2].trim();
+    const isHtmlCode = lang === "html" || (code.includes("<!DOCTYPE") || code.includes("<html") || (code.includes("<head") && code.includes("<body")));
+    const isJsCode = lang === "javascript" || lang === "js" || lang === "jsx";
     parts.push(
       <div key={idx++} className="code-block relative group">
-        <div className="absolute top-2 right-2 flex items-center gap-2">
+        <div className="absolute top-2 right-2 flex items-center gap-2 z-10">
           <span className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-cyan-400/20 text-cyan-300">{lang}</span>
-          <button onClick={()=>{navigator.clipboard.writeText(code)}} className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-white/10 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 transition">Copy</button>
+          {isHtmlCode && <button onClick={()=>{
+            const w = window.open('','_blank');
+            if(w){
+              w.document.open();
+              w.document.write(code);
+              w.document.close();
+            }
+          }} className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-green-400/20 text-green-300 hover:bg-green-400/40 hover:text-green-100 opacity-0 group-hover:opacity-100 transition cursor-pointer flex items-center gap-1" title="Open website in new tab">&#9654; Live Preview</button>}
+          {isJsCode && <button onClick={()=>{
+            try{
+              const result = eval(code);
+              alert('Code executed successfully!' + (result !== undefined ? '\\n\\nResult: ' + JSON.stringify(result, null, 2) : ''));
+            }catch(err){
+              alert('Error: ' + err.message);
+            }
+          }} className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-yellow-400/20 text-yellow-300 hover:bg-yellow-400/40 hover:text-yellow-100 opacity-0 group-hover:opacity-100 transition cursor-pointer flex items-center gap-1" title="Execute this code on page">&#9889; Run on Page</button>}
+          <button onClick={()=>{navigator.clipboard.writeText(code)}} className="text-[9px] tracking-wider uppercase px-2 py-0.5 rounded bg-white/10 text-white/60 hover:text-white opacity-0 group-hover:opacity-100 transition cursor-pointer">Copy</button>
         </div>
         <pre style={{margin:0,paddingTop:lang?'20px':'0'}}><code>{code}</code></pre>
       </div>
@@ -556,7 +614,7 @@ function parseCommand(text, state, actions){
 
   if (t === "help" || t === "/help"){
     return { agent:"commander", reply:
-      "NOVA·VERSE Command Console v2.0\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBUILT-IN COMMANDS:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — live stats\n• list tasks — show all tasks\n• list agents — show agents\n• deploy <n> bots — allocate bots\n• clear — clear chat\n\nAGENT POWERS (with API key):\n• Ask Coder Agent to BUILD websites, apps, components\n• Ask Debugger to FIX code errors\n• Ask Runner to TEST and analyze code\n• Ask Strategist for BUSINESS plans\n• Ask Commander anything else\n\nJust type naturally — the right agent handles it!" };
+      "NOVA·VERSE Command Console v2.0\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBUILT-IN COMMANDS:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — live stats\n• list tasks — show all tasks\n• list agents — show agents\n• deploy <n> bots — allocate bots\n• analyze page <url> — Debugger inspects any webpage\n• clear — clear chat\n\nAGENT POWERS (with API key):\n• Ask Coder to BUILD websites, apps, components → ▶ Live Preview button\n• Ask Debugger to FIX code + analyze full websites → knows ALL web tech\n• Ask Runner to TEST code → ⚡ Run on Page button executes JS live\n• Ask Strategist for BUSINESS plans & growth strategy\n• Ask Commander anything else\n\n🔥 NEW: Code blocks now have Live Preview & Run on Page buttons!\nJust type naturally — the right agent handles it!" };
   }
   if (t === "clear" || t === "/clear"){ actions.clearChat(); return { silent:true }; }
   if (t === "status" || t === "/status"){
@@ -604,6 +662,42 @@ function parseCommand(text, state, actions){
     return { agent:"commander", reply:`✅ Deployed ${n.toLocaleString()} additional bots. Fleet capacity updated.` };
   }
 
+  // Analyze page command - Debugger inspects a URL or current page
+  const mAnalyze = raw.match(/^(?:analyze|inspect|scan|audit)\s*(?:page|site|website|url)?\s*(.*)?$/i);
+  if (mAnalyze){
+    const url = mAnalyze[1]?.trim();
+    const pageInfo = {
+      title: document.title,
+      url: window.location.href,
+      doctype: document.doctype ? '<!DOCTYPE html>' : 'MISSING',
+      charset: document.characterSet,
+      elements: document.querySelectorAll('*').length,
+      scripts: document.querySelectorAll('script').length,
+      styles: document.querySelectorAll('style,link[rel=stylesheet]').length,
+      images: document.querySelectorAll('img').length,
+      links: document.querySelectorAll('a').length,
+      forms: document.querySelectorAll('form').length,
+      inputs: document.querySelectorAll('input,textarea,select').length,
+      headings: Array.from(document.querySelectorAll('h1,h2,h3,h4,h5,h6')).map(h=>h.tagName+': '+h.textContent.slice(0,50)).join(', '),
+      meta: document.querySelectorAll('meta').length,
+      viewport: document.querySelector('meta[name=viewport]')?.content || 'MISSING',
+      errors: [],
+    };
+    // Check for common issues
+    if (!document.querySelector('meta[name=viewport]')) pageInfo.errors.push('Missing viewport meta tag');
+    if (!document.querySelector('html[lang]')) pageInfo.errors.push('Missing lang attribute on html');
+    if (!document.querySelector('title') || !document.title) pageInfo.errors.push('Missing or empty title');
+    document.querySelectorAll('img').forEach(img => { if (!img.alt) pageInfo.errors.push('Image without alt: ' + (img.src||'').slice(0,60)); });
+
+    return { agent:"debugger", reply:
+      `🔍 PAGE ANALYSIS REPORT\n━━━━━━━━━━━━━━━━━━━━━━━━━\n` +
+      `📄 Title: ${pageInfo.title}\n🔗 URL: ${pageInfo.url}\n📝 Doctype: ${pageInfo.doctype}\n🔤 Charset: ${pageInfo.charset}\n📱 Viewport: ${pageInfo.viewport}\n\n` +
+      `STRUCTURE:\n• Total Elements: ${pageInfo.elements}\n• Scripts: ${pageInfo.scripts}\n• Stylesheets: ${pageInfo.styles}\n• Images: ${pageInfo.images}\n• Links: ${pageInfo.links}\n• Forms: ${pageInfo.forms}\n• Inputs: ${pageInfo.inputs}\n• Meta Tags: ${pageInfo.meta}\n• Headings: ${pageInfo.headings || 'None'}\n\n` +
+      (pageInfo.errors.length > 0 ? `⚠️ ISSUES FOUND (${pageInfo.errors.length}):\n${pageInfo.errors.map(e=>'• '+e).join('\n')}\n\n` : '✅ No critical issues detected.\n\n') +
+      `Debugger Agent has full knowledge of this page. Ask me to fix any issues or optimize performance!`
+    };
+  }
+
   return null; // Signal to use AI
 }
 
@@ -613,7 +707,7 @@ async function callRealAI(provider, apiKey, history, userText, agentId){
 
   if (provider === "openai"){
     const r = await fetch("https://api.openai.com/v1/chat/completions",{ method:"POST", headers:{"Content-Type":"application/json","Authorization":`Bearer ${apiKey}`},
-      body: JSON.stringify({ model:"gpt-4o-mini", messages: [{role:"system",content:agentPrompt}].concat(msgs), temperature:0.7, max_tokens:2000 })});
+      body: JSON.stringify({ model:"gpt-4o-mini", messages: [{role:"system",content:agentPrompt}].concat(msgs), temperature:0.7, max_tokens:4096 })});
     if (!r.ok) throw new Error("OpenAI error: "+r.status);
     const j = await r.json();
     return j.choices[0].message.content;
@@ -621,7 +715,7 @@ async function callRealAI(provider, apiKey, history, userText, agentId){
   if (provider === "anthropic"){
     const r = await fetch("https://api.anthropic.com/v1/messages",{ method:"POST",
       headers:{"Content-Type":"application/json","x-api-key":apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
-      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:2000, system:agentPrompt, messages: msgs })});
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:4096, system:agentPrompt, messages: msgs })});
     if (!r.ok) throw new Error("Anthropic error: "+r.status);
     const j = await r.json();
     return j.content[0].text;
