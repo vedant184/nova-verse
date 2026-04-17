@@ -497,7 +497,7 @@ function Landing({ onAuth }){
           <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)",boxShadow:"0 0 20px rgba(108,43,255,.5)"}}>{React.cloneElement(I.Sparkles,{size:20,color:"#fff"})}</div>
           <div><div className="font-bold tracking-wide text-white">NOVA<span className="text-cyan-400">·</span>VERSE</div><div className="text-[10px] uppercase tracking-[0.3em] text-white/40">AI Command Universe</div></div>
         </div>
-        <button onClick={()=>onAuth("signin")} className="text-sm text-white/80 hover:text-white px-4 py-2 rounded-lg border border-white/10 hover:border-cyan-400/50">Business Sign In</button>
+        <button onClick={()=>onAuth("signin")} className="text-sm text-white/80 hover:text-white px-4 py-2 rounded-lg border border-white/10 hover:border-cyan-400/50">Sign In</button>
       </nav>
 
       <section className="relative px-6 md:px-12 pt-16 pb-24">
@@ -516,7 +516,7 @@ function Landing({ onAuth }){
               <button onClick={()=>onAuth("free")} className="group relative px-6 py-3.5 rounded-xl font-semibold text-white overflow-hidden" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)",boxShadow:"0 0 30px rgba(0,212,255,.45)"}}>
                 <span className="relative flex items-center gap-2">Start Free {React.cloneElement(I.Arrow,{size:16})}</span>
               </button>
-              <button onClick={()=>onAuth("signin")} className="px-6 py-3.5 rounded-xl font-semibold text-white/90 border border-white/15 hover:border-white/40 hover:bg-white/5">Business Sign In</button>
+              <button onClick={()=>onAuth("signin")} className="px-6 py-3.5 rounded-xl font-semibold text-white/90 border border-white/15 hover:border-white/40 hover:bg-white/5">Sign In</button>
             </div>
             <div className="flex gap-8 mt-10 text-white/50 text-sm">
               <div><div className="text-2xl font-bold text-white"><Counter value={10000}/>+</div>Bots deployed</div>
@@ -629,7 +629,7 @@ function AuthModal({ mode, onClose, onSuccess }){
         <div className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5" style={{background:isFree?"linear-gradient(135deg,#00D4FF,#6C2BFF)":"linear-gradient(135deg,#FFD400,#FF4D6D)",boxShadow:"0 0 25px rgba(0,212,255,.5)"}}>
           {React.cloneElement(isFree?I.Rocket:I.Crown,{size:24,color:"#fff"})}
         </div>
-        <h3 className="text-2xl font-bold text-white">{isFree?"Start Free":"Business Sign In"}</h3>
+        <h3 className="text-2xl font-bold text-white">{isFree?"Start Free":"Sign In"}</h3>
         <p className="text-white/55 mt-2 text-sm">{isFree?"Deploy your first 10,000 bots. No card required.":"Welcome back, Commander."}</p>
         <label className="block mt-6 text-[11px] tracking-[0.25em] uppercase text-white/50">Business Email</label>
         <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 focus-within:border-cyan-400/60 bg-black/30 px-4 py-3">
