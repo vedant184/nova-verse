@@ -667,7 +667,7 @@ function parseCommand(text, state, actions){
   if (t === "status" || t === "/status"){
     const active = state.tasks.filter(x=>!x.done).length;
     const done = state.tasks.filter(x=>x.done).length;
-    return { agent:"commander", reply:`SYSTEM STATUS\n━━━━━━━━━━━━━━━━━━━━\n• Bots Online: ${state.activeBots?.toLocaleString() || "8,400"} / 10,000\n• Tasks Running: ${active}\n• Tasks Completed: ${done + state.completed}\n• Agents Active: ${AGENTS.length} / ${AGENTS.length}\n• AI Mode: ${state.apiProvider !== "none" && state.apiKey ? "REAL AI (" + state.apiProvider + ")" : "LOCAL BRAIN"}\n• Status: ALL SYSTEMS OPERATIONAL` };
+    return { agent:"commander", reply:`SYSTEM STATUS\n━━━━━━━━━━━━━━━━━━━━\n• Bots Online: ${state.activeBots?.toLocaleString() || "8,400"} / 10,000\n• Tasks Running: ${active}\n• Tasks Completed: ${done + state.completed}\n• Agents Active: ${AGENTS.length} / ${AGENTS.length}\n• AI Mode: ${state.apiProvider !== "none" && state.apiKey ? "REAL AI (" + state.apiProvider + ")" : "LIVE AI"}\n• Status: ALL SYSTEMS OPERATIONAL` };
   }
   if (t === "list tasks" || t === "/tasks"){
     if (state.tasks.length===0) return { agent:"commander", reply:"No tasks in queue." };
@@ -857,7 +857,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
         actions.addMessage({ id:Date.now()+1, role:"ai", agent: agent.id, text: workSummary, isWork: true });
         actions.notify({ text:`${agent.name} completed task`, color: agent.color });
       } catch(e){
-        actions.addMessage({ id:Date.now()+1, role:"ai", agent:"debugger", text:`API Error: ${e.message}\n\nFalling back to local brain. Check your API key in Settings.` });
+        actions.addMessage({ id:Date.now()+1, role:"ai", agent:"debugger", text:`API Error: ${e.message}\n\nFalling back to LIVE AI. Check your API key in Settings.` });
       } finally {
         setSending(false);
         setWorkingAgent(null);
@@ -865,7 +865,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
       return;
     }
 
-    // Fallback: local brain smart reply
+    // Fallback: LIVE AI smart reply
     const agent = routeAgent(text);
     setSelected(agent);
     const localFallback = {
@@ -887,7 +887,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Command,{size:15,color:"#fff"})}</div>
           <div><div className="font-semibold text-white text-sm">Command Console</div>
-            <div className="text-[10px] tracking-[0.2em] uppercase text-white/40 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"/>{state.apiProvider!=="none" && state.apiKey ? `REAL AI · ${state.apiProvider}` : "Local brain"} · Nova</div>
+            <div className="text-[10px] tracking-[0.2em] uppercase text-white/40 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"/>{state.apiProvider!=="none" && state.apiKey ? `REAL AI · ${state.apiProvider}` : "LIVE AI"} · Nova</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -914,7 +914,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
       </div>
       <div className={`mt-4 flex items-center gap-2 rounded-xl glass px-4 py-2.5 ${isWorking?"opacity-60":""}`}>
         <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} disabled={sending}
-          placeholder={state.apiProvider!=="none"&&state.apiKey?"Tell agents what to build, fix, or analyze…":"Issue a command. Type 'help' for options…"}
+          placeholder={state.apiProvider!=="none"&&state.apiKey?"Tell agents what to build, fix, or analyze…":"Tell Nova what to build, fix, or analyze…"}
           className="flex-1 bg-transparent outline-none text-white placeholder-white/30 text-sm disabled:opacity-50"/>
         <button onClick={send} disabled={sending} className="w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Send,{size:14,color:"#fff"})}</button>
       </div>
@@ -1096,10 +1096,10 @@ function SettingsPage({ state, actions }){
   return (
     <div className="max-w-3xl space-y-5">
       <div className="glass rounded-2xl p-6">
-        <div className="flex items-center gap-2 mb-2">{React.cloneElement(I.Key,{size:16,color:"#FFD400"})}<div className="font-bold text-white">Real AI Integration</div></div>
+        <div className="flex items-center gap-2 mb-2">{React.cloneElement(I.Key,{size:16,color:"#FFD400"})}<div className="font-bold text-white">Nova AI (Always On)</div></div>
         <p className="text-white/50 text-sm">Connect your own LLM key. Agents will use REAL AI to write code, debug, analyze, and build. Key stays in your browser.</p>
         <div className="mt-5 grid grid-cols-3 gap-2">
-          {[{k:"none",l:"Local brain",c:"#FFD400"},{k:"openai",l:"OpenAI",c:"#00FFA3"},{k:"anthropic",l:"Anthropic",c:"#6C2BFF"}].map(p=>(
+          {[{k:"none",l:"LIVE AI",c:"#FFD400"},{k:"openai",l:"OpenAI",c:"#00FFA3"},{k:"anthropic",l:"Anthropic",c:"#6C2BFF"}].map(p=>(
             <button key={p.k} onClick={()=>setProvider(p.k)} className="p-3 rounded-xl border text-sm font-medium" style={{borderColor:provider===p.k?p.c:"rgba(255,255,255,0.08)",background:provider===p.k?`${p.c}18`:"rgba(255,255,255,0.02)",color:provider===p.k?p.c:"rgba(255,255,255,0.8)"}}>{p.l}</button>
           ))}
         </div>
