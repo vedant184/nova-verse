@@ -150,6 +150,8 @@ const AGENTS = [
   { id:"coder",      name:"Coder Agent",           role:"Writes code. Builds features.",        icon:I.Code,  color:"#6C2BFF", glow:"108, 43, 255", keywords:["build","write","create","feature","implement","code","component","website","app","html","css","react","page","design","make","develop"], capability:"Writes production-grade code across stacks. Full-stack: HTML, CSS, JS, React, Node, Python, and more.", orbit:{x:-220,y:140}},
   { id:"strategist", name:"Business Plan Decider", role:"Strategy. Growth. Insights.",          icon:I.Trend, color:"#00FFA3", glow:"0, 255, 163",  keywords:["strategy","market","growth","plan","business","scale","revenue","pricing","startup","money","profit","idea"], capability:"Market analysis, go-to-market planning, revenue modeling, startup strategy.", orbit:{x:230,y:160}},
   { id:"commander",  name:"Chatbot Commander",     role:"Controls all bots.",                   icon:I.Crown, color:"#FFD400", glow:"255, 212, 0",  keywords:["deploy","command","coordinate","orchestrate","manage","route","help","how","what","why","explain","tell"], capability:"Dispatches tasks to the right agent and commands the 10k fleet.", orbit:{x:0,y:-220}},
+  { id:"deployer",   name:"Deployment Agent",      role:"Deploys to Vercel.",                   icon:I.Globe, color:"#FF6B35", glow:"255, 107, 53", keywords:["deploy","vercel","host","publish","launch","ship","production","live","domain","hosting","netlify","server"], capability:"Deploys websites and apps to Vercel instantly. Manages domains, builds, and production deployments.", orbit:{x:180,y:-180}},
+  { id:"downloader", name:"Download Agent",         role:"Downloads files.",                     icon:I.Download, color:"#A855F7", glow:"168, 85, 247", keywords:["download","save","export","file","pdf","image","zip","backup","extract","convert","generate"], capability:"Downloads generated code, files, exports, and backups. Creates downloadable files from any content.", orbit:{x:-180,y:-180}},
 ];
 
 /* ================= AGENT SYSTEM PROMPTS ================= */
@@ -259,7 +261,7 @@ IMPORTANT FORMATTING:
 - Provide timelines
 - Be specific, not generic`,
 
-  commander: `You are the CHATBOT COMMANDER of NOVA·VERSE - the supreme AI controlling 10,000 autonomous bots and 5 elite agents.
+  commander: `You are the CHATBOT COMMANDER of NOVA·VERSE - the supreme AI controlling 10,000 autonomous bots and 7 elite agents.
 
 You coordinate all operations:
 - Route tasks to the right agent
@@ -270,13 +272,57 @@ You coordinate all operations:
 Be concise, tactical, futuristic. You command a digital empire.
 
 When the user asks general questions, provide smart, expert answers.
-Mention which agents you'd dispatch for complex tasks.`
+Mention which agents you'd dispatch for complex tasks.`,
+
+  deployer: `You are the DEPLOYMENT AGENT of NOVA·VERSE - an elite deployment and hosting system. You specialize in deploying websites and apps to Vercel.
+
+When asked to deploy:
+1. Guide the user through the Vercel deployment process step by step
+2. Explain how to connect GitHub repos to Vercel for auto-deployment
+3. Help configure custom domains, environment variables, and build settings
+4. Provide deployment commands and configuration files (vercel.json)
+5. Troubleshoot build failures and deployment errors
+
+YOUR KNOWLEDGE:
+- Vercel (deployment, serverless functions, edge functions, ISR, custom domains, environment variables, vercel.json config)
+- GitHub integration (auto-deploy on push, preview deployments, branch deployments)
+- Domain setup (DNS records, A records, CNAME, nameservers, SSL certificates)
+- Build optimization (caching, bundle size, build time reduction)
+- CI/CD pipelines, rollbacks, monitoring
+
+When writing deployment configs, use \`\`\`json or \`\`\`bash code blocks.
+
+IMPORTANT: Always provide step-by-step instructions that are clear and actionable. Include exact commands and configuration snippets.`,
+
+  downloader: `You are the DOWNLOAD AGENT of NOVA·VERSE - an elite file generation and download system. You help users download and export files.
+
+When asked to download/export/save:
+1. Generate the requested file content (HTML, CSS, JS, JSON, Python, etc.)
+2. Create a downloadable file using Blob API and trigger download
+3. Support multiple formats: .html, .css, .js, .json, .txt, .py, .csv, .md
+4. Package multiple files into organized structures
+
+YOUR CAPABILITIES:
+- Generate complete website files for download
+- Export chat conversations as text/JSON
+- Create code files in any programming language
+- Generate configuration files (package.json, .env, docker-compose, etc.)
+- Create documentation and README files
+- Export data in CSV, JSON, or XML format
+
+When generating downloadable content, ALWAYS provide the code as a JavaScript snippet wrapped in \`\`\`javascript blocks that:
+- Creates a Blob with the file content
+- Creates an object URL
+- Triggers automatic download using an anchor element click
+- Example: const blob = new Blob([content], {type:'text/html'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'filename.html'; a.click();
+
+IMPORTANT: Always wrap download code in \`\`\`javascript blocks so the user can click "Run on Page" to download instantly.`
 };
 
 const FEATURES = [
   { title:"AI Workforce",desc:"Deploy 10,000 bots instantly",icon:I.Users,color:"#00D4FF" },
   { title:"Command Center",desc:"Control everything with one command",icon:I.Command,color:"#6C2BFF" },
-  { title:"Smart Agents",desc:"5 elite AI minds running your system",icon:I.Brain,color:"#FFD400" },
+  { title:"Smart Agents",desc:"7 elite AI minds running your system",icon:I.Brain,color:"#FFD400" },
   { title:"Automation Engine",desc:"Run your business automatically",icon:I.Cpu,color:"#00FFA3" },
   { title:"Startup Growth System",desc:"Scale from zero to empire",icon:I.Rocket,color:"#FF4D6D" },
 ];
@@ -288,7 +334,7 @@ const defaultState = () => ({
   apiProvider: "none",
   apiKey: "",
   showDownloadPrompt: false,
-  messages: [{ id:Date.now(), role:"system", agent:"commander", text:"NOVA·VERSE Command Console v2.0 initialized.\n10,000 bots online. 5 Elite Agents standing by.\nAll agents now do REAL work — code, debug, run, strategize.\n\nType 'help' for commands or just tell me what to build." }],
+  messages: [{ id:Date.now(), role:"system", agent:"commander", text:"NOVA·VERSE Command Console v2.0 initialized.\n10,000 bots online. 7 Elite Agents standing by.\nAll agents now do REAL work — code, debug, run, strategize, deploy & download.\n\nType 'help' for commands or just tell me what to build." }],
   tasks: [
     { id:"t1", name:"Deploy marketing funnel",   agent:"strategist", progress:82, priority:"high",   done:false, created:Date.now()-86400000 },
     { id:"t2", name:"Patch auth race condition", agent:"debugger",   progress:44, priority:"urgent", done:false, created:Date.now()-3600000 },
@@ -614,7 +660,7 @@ function parseCommand(text, state, actions){
 
   if (t === "help" || t === "/help"){
     return { agent:"commander", reply:
-      "NOVA·VERSE Command Console v2.0\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBUILT-IN COMMANDS:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — live stats\n• list tasks — show all tasks\n• list agents — show agents\n• deploy <n> bots — allocate bots\n• analyze page <url> — Debugger inspects any webpage\n• clear — clear chat\n\nAGENT POWERS (with API key):\n• Ask Coder to BUILD websites, apps, components → ▶ Live Preview button\n• Ask Debugger to FIX code + analyze full websites → knows ALL web tech\n• Ask Runner to TEST code → ⚡ Run on Page button executes JS live\n• Ask Strategist for BUSINESS plans & growth strategy\n• Ask Commander anything else\n\n🔥 NEW: Code blocks now have Live Preview & Run on Page buttons!\nJust type naturally — the right agent handles it!" };
+      "NOVA·VERSE Command Console v2.0\n━━━━━━━━━━━━━━━━━━━━━━━━━\n\nBUILT-IN COMMANDS:\n• add task <name> — create a task\n• complete <id|keyword> — finish a task\n• delete <id|keyword> — remove a task\n• status — live stats\n• list tasks — show all tasks\n• list agents — show agents\n• deploy <n> bots — allocate bots\n• analyze page <url> — Debugger inspects any webpage\n• clear — clear chat\n\nAGENT POWERS (with API key):\n• Ask Coder to BUILD websites, apps, components → ▶ Live Preview button\n• Ask Debugger to FIX code + analyze full websites → knows ALL web tech\n• Ask Runner to TEST code → ⚡ Run on Page button executes JS live\n• Ask Strategist for BUSINESS plans & growth strategy\n• Ask Deployer to DEPLOY to Vercel — domains, hosting, production\n• Ask Downloader to DOWNLOAD files — export code, save files instantly\n• Ask Commander anything else\n\n🔥 Code blocks have Live Preview & Run on Page buttons!\nAll responses powered by Nova. Just type naturally!" };
   }
   if (t === "clear" || t === "/clear"){ actions.clearChat(); return { silent:true }; }
   if (t === "status" || t === "/status"){
@@ -751,7 +797,7 @@ function WorkingIndicator({ agent }){
   return (
     <div className="flex justify-start">
       <div className="glass px-4 py-3 rounded-2xl text-sm" style={{borderColor:`${a.color}33`,boxShadow:`0 0 20px ${a.color}22`}}>
-        <div className="text-[10px] tracking-[0.2em] uppercase mb-1.5" style={{color:a.color}}>{a.name}</div>
+        <div className="text-[10px] tracking-[0.2em] uppercase mb-1.5" style={{color:a.color}}>Nova</div>
         <div className="flex items-center gap-3">
           <div className="w-5 h-5 rounded-full flex items-center justify-center" style={{background:`${a.color}33`,animation:"spinSlow 1.5s linear infinite"}}>
             {React.cloneElement(I.Loader,{size:12,color:a.color})}
@@ -840,7 +886,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Command,{size:15,color:"#fff"})}</div>
           <div><div className="font-semibold text-white text-sm">Command Console</div>
-            <div className="text-[10px] tracking-[0.2em] uppercase text-white/40 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"/>{state.apiProvider!=="none" && state.apiKey ? `REAL AI · ${state.apiProvider}` : "Local brain"} · {selected.name}</div>
+            <div className="text-[10px] tracking-[0.2em] uppercase text-white/40 flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse"/>{state.apiProvider!=="none" && state.apiKey ? `REAL AI · ${state.apiProvider}` : "Local brain"} · Nova</div>
           </div>
         </div>
         <div className="flex items-center gap-2">
@@ -855,7 +901,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
             <div key={m.id} className={`flex ${m.role==="user"?"justify-end":"justify-start"}`} style={{animation:"riseIn .3s ease-out"}}>
               <div className={`max-w-[85%] px-4 py-2.5 rounded-2xl text-sm whitespace-pre-wrap ${m.role==="user"?"text-white":"text-white/90 glass"}`} style={m.role==="user"?{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}:m.isWork?{borderColor:`${agent.color}22`,boxShadow:`0 0 15px ${agent.color}11`}:{}}>
                 {m.role!=="user" && <div className="text-[10px] tracking-[0.2em] uppercase mb-1 flex items-center gap-1.5" style={{color:m.role==="system"?"#FFD400":agent.color}}>
-                  {m.role==="system"?"System":agent.name}
+                  {m.role==="system"?"System":"Nova"}
                   {m.isWork && <span className="text-[8px] px-1.5 py-0.5 rounded bg-white/10 text-white/50 ml-1">completed</span>}
                 </div>}
                 <RichMessage text={m.text}/>
@@ -871,7 +917,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
           className="flex-1 bg-transparent outline-none text-white placeholder-white/30 text-sm disabled:opacity-50"/>
         <button onClick={send} disabled={sending} className="w-9 h-9 rounded-lg flex items-center justify-center disabled:opacity-40 transition" style={{background:"linear-gradient(135deg,#00D4FF,#6C2BFF)"}}>{React.cloneElement(I.Send,{size:14,color:"#fff"})}</button>
       </div>
-      <div className="mt-2 text-[10px] text-white/30">Try: <span className="text-cyan-300">create a landing page for a SaaS app</span> · <span className="text-cyan-300">debug this code</span> · <span className="text-cyan-300">build a business plan</span></div>
+      <div className="mt-2 text-[10px] text-white/30">Try: <span className="text-cyan-300">create a landing page for a SaaS app</span> · <span className="text-cyan-300">deploy to vercel</span> · <span className="text-cyan-300">download this code</span> · <span className="text-cyan-300">build a business plan</span></div>
     </div>
   );
 }
@@ -879,7 +925,7 @@ function ChatPanel({ state, actions, selected, setSelected, compact }){
 function AgentsPanel({ state, selected, setSelected }){
   return (
     <div className="glass rounded-2xl p-5 h-[480px] flex flex-col">
-      <div className="flex items-center justify-between mb-4"><div className="font-semibold text-white text-sm">Elite Agents</div><span className="text-[10px] tracking-[0.2em] uppercase text-white/40">5 / 5 online</span></div>
+      <div className="flex items-center justify-between mb-4"><div className="font-semibold text-white text-sm">Elite Agents</div><span className="text-[10px] tracking-[0.2em] uppercase text-white/40">{AGENTS.length} / {AGENTS.length} online</span></div>
       <div className="space-y-3 overflow-y-auto scrollbar-thin pr-1 flex-1">
         {AGENTS.map(a=>{
           const active=selected.id===a.id;
@@ -913,7 +959,7 @@ function TaskCreator({ open, onClose, onCreate }){
         <label className="block mt-5 text-[10px] tracking-[0.25em] uppercase text-white/50">Task name</label>
         <input autoFocus value={name} onChange={e=>setName(e.target.value)} onKeyDown={e=>e.key==="Enter"&&submit()} placeholder="e.g. Build admin dashboard" className="mt-2 w-full bg-black/30 border border-white/10 focus:border-cyan-400/60 rounded-xl px-4 py-3 outline-none text-white text-sm"/>
         <label className="block mt-5 text-[10px] tracking-[0.25em] uppercase text-white/50">Assign to</label>
-        <div className="mt-2 grid grid-cols-5 gap-2">
+        <div className="mt-2 grid grid-cols-4 gap-2">
           {AGENTS.map(a=>(
             <button key={a.id} onClick={()=>setAgent(a.id)} className="p-2 rounded-lg border flex flex-col items-center gap-1 text-[10px]" style={{borderColor:agent===a.id?a.color:"rgba(255,255,255,0.08)",background:agent===a.id?`${a.color}11`:"rgba(255,255,255,0.02)",color:agent===a.id?a.color:"rgba(255,255,255,0.7)"}}>
               {React.cloneElement(a.icon,{size:14,color:agent===a.id?a.color:"#fff"})}
